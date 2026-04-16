@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP CH3.1 - À l'intérieur de l'atome</title>
+<style>
+  :root{
+    --bleu:#1F4E79;--bleu2:#2E75B6;--bleu3:#D6E4F0;
+    --rouge:#C00000;--vert:#1E6B2E;--orange:#E67E22;--violet:#7D3C98;
+    --turquoise:#148F77;--gris:#F4F4F4;--gris2:#DDDDDD;--noir:#1A1A1A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#ECEFF4;color:var(--noir);font-size:15px;}
+  .eleve-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border-bottom:2px solid var(--gris2);padding:10px 20px;}
+  .eleve-header h2{font-size:14px;font-weight:700;color:var(--bleu);margin-right:6px;white-space:nowrap;}
+  .field{display:flex;align-items:center;gap:5px;font-size:13px;}
+  .field label{color:#555;white-space:nowrap;}
+  .field input{border:1px solid var(--gris2);border-radius:4px;padding:3px 7px;font-size:13px;width:130px;}
+  .field input.short{width:60px;}
+  header{background:var(--bleu);color:white;padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+  .header-badge{background:var(--rouge);color:white;font-weight:700;font-size:14px;padding:6px 12px;border-radius:6px;white-space:nowrap;}
+  .header-titles h1{font-size:17px;font-weight:700;line-height:1.2;}
+  .header-titles p{font-size:12px;opacity:0.75;margin-top:2px;}
+  .print-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 20px 4px;}
+  .btn-print{background:var(--bleu);color:white;border:none;border-radius:7px;padding:9px 20px;font-size:14px;font-weight:700;cursor:pointer;}
+  .btn-print:hover{background:var(--bleu2);}
+  .toolbox{margin:0 20px 14px;background:white;border:2px solid var(--bleu2);border-radius:10px;overflow:hidden;}
+  .toolbox-header{background:var(--bleu2);color:white;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;}
+  .toolbox-header:hover{background:var(--bleu);}
+  .toolbox-body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+  .toolbox-body.collapsed{display:none;}
+  .def-card{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:6px;padding:10px 12px;}
+  .def-card h4{color:var(--bleu);font-size:13px;margin-bottom:6px;}
+  .def-card p{font-size:13px;line-height:1.6;text-align:justify;}
+  .def-card .formula{background:white;border:1px solid var(--gris2);border-radius:4px;padding:6px 10px;margin-top:6px;font-size:13px;text-align:center;}
+  .tabs-wrapper{margin:0 20px 20px;}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+  .tab-btn{background:white;border:2px solid var(--gris2);border-bottom:none;border-radius:8px 8px 0 0;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:#666;white-space:nowrap;transition:all .2s;}
+  .tab-btn:hover{background:var(--bleu3);color:var(--bleu);}
+  .tab-btn.active{background:var(--bleu);color:white;border-color:var(--bleu);}
+  .tab-content{background:white;border:2px solid var(--gris2);border-radius:0 8px 8px 8px;padding:20px;display:none;}
+  .tab-content.active{display:block;}
+  .situation-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;}
+  .situation-num{background:var(--rouge);color:white;font-weight:700;font-size:20px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .situation-header h2{font-size:17px;color:var(--bleu);margin-bottom:4px;}
+  .situation-header p{font-size:13px;color:#555;line-height:1.5;}
+  .canvas-zone{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;}
+  canvas{border:2px solid var(--gris2);border-radius:8px;display:block;background:#F8FBFF;}
+  .controls{display:flex;flex-direction:column;gap:8px;min-width:210px;}
+  .ctrl-section{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+  .toggle-group{display:flex;flex-direction:column;gap:5px;}
+  .toggle-btn{border:2px solid;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;background:white;display:flex;align-items:center;gap:5px;width:100%;}
+  .toggle-btn.t-proton{border-color:#C00000;color:#C00000;}
+  .toggle-btn.t-proton.active{background:#C00000;color:white;}
+  .toggle-btn.t-neutron{border-color:#555;color:#555;}
+  .toggle-btn.t-neutron.active{background:#555;color:white;}
+  .toggle-btn.t-electron{border-color:#2E75B6;color:#2E75B6;}
+  .toggle-btn.t-electron.active{background:#2E75B6;color:white;}
+  .info-box{background:var(--bleu3);border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:4px;line-height:1.6;}
+  .info-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+  .piege-box{background:#FFF8E1;border:2px solid #F0C040;border-radius:8px;padding:8px 12px;font-size:12px;margin-top:6px;line-height:1.5;}
+  .piege-box strong{color:#8B6000;}
+  .data-box{background:#F0FFF4;border:1px solid #A9DFBF;border-radius:6px;padding:8px 10px;font-size:12px;margin-top:4px;line-height:1.8;}
+  .data-box strong{color:#1E6B2E;display:block;margin-bottom:3px;}
+  .slider-zone{display:flex;flex-direction:column;gap:4px;margin-top:2px;}
+  .slider-zone label{font-size:12px;color:#555;font-weight:600;}
+  .slider-zone input[type=range]{width:100%;cursor:pointer;}
+  .slider-val{font-size:13px;font-weight:700;color:var(--bleu);text-align:center;background:var(--bleu3);border-radius:4px;padding:2px 6px;}
+  .result-box{background:#F0F4FF;border:1px solid var(--bleu2);border-radius:6px;padding:8px 10px;font-size:12px;margin-top:6px;line-height:2;}
+  .result-box strong{color:var(--bleu);display:block;margin-bottom:3px;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dde;padding:2px 0;}
+  .result-row:last-child{border-bottom:none;}
+  .result-label{color:#444;}
+  .result-val{font-weight:700;color:var(--bleu);}
+  .atom-select-custom{width:100%;padding:6px 8px;border:2px solid var(--bleu2);border-radius:6px;font-size:13px;font-weight:600;color:var(--bleu);cursor:pointer;background:white;}
+  .questions{margin-top:16px;border-top:2px solid var(--bleu3);padding-top:14px;}
+  .q-title{font-size:12px;font-weight:700;color:var(--bleu);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;}
+  .question{background:var(--gris);border-left:4px solid var(--bleu2);border-radius:0 6px 6px 0;padding:9px 12px;margin-bottom:8px;}
+  .question .code{display:inline-block;color:white;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;margin-right:5px;}
+  .code-app{background:#1F4E79;}.code-rea{background:#1E6B2E;}.code-val{background:#7D3C98;}
+  .question p{font-size:13px;line-height:1.5;margin-bottom:6px;}
+  textarea{width:100%;border:1.5px solid var(--gris2);border-radius:4px;padding:6px 8px;font-size:13px;font-family:inherit;resize:vertical;min-height:52px;background:#FAFAFA;}
+  textarea:focus{outline:none;border-color:var(--bleu2);}
+  .nav-bottom{display:flex;justify-content:flex-end;margin-top:14px;gap:8px;}
+  .btn-nav{background:var(--bleu);color:white;border:none;border-radius:6px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn-nav:hover{background:var(--bleu2);}
+  /* Onglet 5 masse - ligne de calcul */
+  .calc-row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px;}
+  .calc-label{min-width:140px;color:#444;}
+  .calc-input{border:1.5px solid var(--gris2);border-radius:4px;padding:3px 7px;font-size:13px;width:130px;font-family:inherit;}
+  .calc-input:focus{outline:none;border-color:var(--bleu2);}
+  .calc-unit{color:#666;font-size:12px;}
+  .feedback{font-size:12px;font-weight:700;margin-left:6px;}
+  .feedback.ok{color:var(--vert);}
+  .feedback.ko{color:var(--rouge);}
+  /* Onglet 6 - isotopes builder */
+  .iso-builder{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;}
+  .iso-panel{flex:1;min-width:200px;background:var(--gris);border-radius:8px;padding:12px;border:2px solid var(--gris2);}
+  .iso-panel h4{color:var(--bleu);font-size:13px;margin-bottom:8px;font-weight:700;}
+  .iso-verdict{background:#F0F4FF;border:1px solid var(--bleu2);border-radius:6px;padding:10px 14px;font-size:13px;margin-top:8px;min-height:36px;line-height:1.6;}
+  @media print{
+    @page{margin:0.7cm;}
+    body{background:white;font-size:10pt;}
+    .btn,.btn-print,.print-bar,.tab-btn,.btn-nav,.controls,.toolbox{display:none!important;}
+    .tabs{display:none!important;}
+    canvas,.canvas-zone{display:none!important;}
+    .tab-content{display:block!important;border:1px solid #ccc;page-break-inside:unset;margin-bottom:10pt;padding:8px;}
+    .situation-header{margin-bottom:6px;}
+    .question{page-break-inside:avoid;padding:5px 8px;margin-bottom:5px;}
+    .q-title{margin-top:6px;margin-bottom:5px;}
+    textarea{border:1px solid #bbb;min-height:28pt;background:white;}
+    .data-box{display:none!important;}.piege-box{display:none!important;}.info-box{display:none!important;}
+    .result-box{border:1px solid #ccc;}
+    .header-badge{background:#C00000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .eleve-header{margin:0 0 6px 0;padding:8px 12px;}
+    header{padding:8px 14px;}
+    .tabs-wrapper{margin:0;}
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+<div class="eleve-header">
+  <h2>CH3 - Noyau de l'atome &nbsp;|&nbsp; 2<sup>nde</sup></h2>
+  <div class="field"><label>Nom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Prénom :</label><input type="text" placeholder="………………………………"></div>
+  <div class="field"><label>Classe :</label><input type="text" placeholder="2nde …" class="short"></div>
+  <div class="field"><label>Date :</label><input type="text" placeholder="…/…/……" class="short"></div>
+  <div class="field"><label>Groupe :</label><input type="text" placeholder="……" class="short"></div>
+  <div class="field"><label>Note :</label><input type="text" placeholder="… / 20" class="short"></div>
+</div>
+
+<header>
+  <div class="header-badge">CH3</div>
+  <div class="header-titles">
+    <h1>⚛️ À l'intérieur de l'atome</h1>
+    <p>CH3 - Noyau de l'atome - 2nde</p>
+  </div>
+</header>
+
+<div class="print-bar">
+  <button class="btn-print" onclick="window.print()">🖨️ Imprimer / Exporter PDF</button>
+  <button class="btn-print" style="background:var(--vert)" onclick="sauvegarder()">💾 Sauvegarder</button>
+  <button class="btn-print" style="background:var(--orange)" onclick="charger()">📂 Charger</button>
+  <span id="save-status" style="font-size:12px;color:#555;align-self:center;"></span>
+</div>
+
+<div class="toolbox">
+  <div class="toolbox-header" onclick="toggleToolbox()">🧰 Boîte à outils - Notions essentielles <span id="toolbox-arrow">▼</span></div>
+  <div class="toolbox-body" id="toolbox-body">
+    <div class="def-card">
+      <h4>📌 Constituants de l'atome</h4>
+      <p><b style="color:#C00000">Proton</b> : dans le noyau, charge \(+e\).<br>
+         <b style="color:#555">Neutron</b> : dans le noyau, charge nulle.<br>
+         <b style="color:#2E75B6">Électron</b> : dans le nuage, charge \(-e\).<br>
+         Charge élémentaire : \(e = 1{,}6 \times 10^{-19}\ \text{C}\)</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Notation symbolique</h4>
+      <div class="formula">\({}^{\textcolor{#1E6B2E}{A}}_{\textcolor{#C00000}{Z}}\text{X}\)</div>
+      <p style="margin-top:6px">\(Z\) = numéro atomique = nombre de protons = nombre d'électrons<br>
+         \(A\) = nombre de masse = nombre de nucléons<br>
+         \(N\) = nombre de neutrons \(= A - Z\)</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Tailles</h4>
+      <div class="formula">Atome : \(\sim 10^{-10}\ \text{m}\)<br>Noyau : \(\sim 10^{-15}\ \text{m}\)</div>
+      <p style="margin-top:6px">Le noyau est environ <b>100 000 fois</b> plus petit que l'atome.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Neutralité de l'atome</h4>
+      <div class="formula">\(Q_{\text{atome}} = Q_{\text{noyau}} + Q_{\text{nuage}} = 0\)</div>
+      <p style="margin-top:6px">Nombre de protons = nombre d'électrons \(\Rightarrow\) l'atome est neutre.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Masse de l'atome</h4>
+      <div class="formula">\(m_p \approx m_n \approx 1{,}67 \times 10^{-27}\ \text{kg}\)<br>\(m_e = 9{,}1 \times 10^{-31}\ \text{kg}\)</div>
+      <p style="margin-top:6px">La masse des électrons est <b>négligeable</b> devant celle du noyau.</p>
+    </div>
+    <div class="def-card">
+      <h4>📌 Isotopes</h4>
+      <p>Deux atomes <b>isotopes</b> ont le <b>même numéro atomique Z</b> (même élément chimique) mais des <b>nombres de neutrons N différents</b> (et donc des nombres de masses A différents).</p>
+      <div class="formula">Ex : \({}^{\textcolor{#1E6B2E}{35}}_{\textcolor{#C00000}{17}}\text{Cl}\) et \({}^{\textcolor{#1E6B2E}{37}}_{\textcolor{#C00000}{17}}\text{Cl}\)</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0)">1 - Structure</button>
+    <button class="tab-btn" onclick="showTab(1)">2 - Notation</button>
+    <button class="tab-btn" onclick="showTab(2)">3 - Tailles</button>
+    <button class="tab-btn" onclick="showTab(3)">4 - Charges</button>
+    <button class="tab-btn" onclick="showTab(4)">5 - Masses</button>
+    <button class="tab-btn" onclick="showTab(5)">6 - Isotopes</button>
+  </div>
+
+  <!-- ══ ONGLET 1 - STRUCTURE ══ -->
+  <div class="tab-content active" id="tab-0">
+    <div class="situation-header"><div class="situation-num">1</div><div>
+      <h2>Structure de l'atome</h2>
+      <p>Fais varier Z et N pour construire différents atomes. Active les particules pour les observer.</p>
+    </div></div>
+    <div class="canvas-zone">
+      <canvas id="c0" width="430" height="340"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Construire l'atome</div>
+        <div class="slider-zone">
+          <label>Nombre de protons \(Z\)</label>
+          <input type="range" id="sl0Z" min="1" max="18" value="6" oninput="updateS0()">
+          <div class="slider-val" id="val0Z">Z = 6</div>
+        </div>
+        <div class="slider-zone">
+          <label>Nombre de neutrons \(N\)</label>
+          <input type="range" id="sl0N" min="0" max="20" value="6" oninput="updateS0()">
+          <div class="slider-val" id="val0N">N = 6</div>
+        </div>
+        <div class="ctrl-section" style="margin-top:6px">Afficher</div>
+        <div class="toggle-group">
+          <button class="toggle-btn t-proton active" onclick="togglePart(0,'proton',this)">🔴 Protons</button>
+          <button class="toggle-btn t-neutron active" onclick="togglePart(0,'neutron',this)">⚫ Neutrons</button>
+          <button class="toggle-btn t-electron active" onclick="togglePart(0,'electron',this)">🔵 Électrons</button>
+        </div>
+        <div class="result-box">
+          <strong>📊 Composition</strong>
+          <div class="result-row"><span class="result-label">Protons (Z) :</span><span class="result-val" id="r0p">6</span></div>
+          <div class="result-row"><span class="result-label">Neutrons (N) :</span><span class="result-val" id="r0n">6</span></div>
+          <div class="result-row"><span class="result-label">Électrons :</span><span class="result-val" id="r0e">6</span></div>
+          <div class="result-row"><span class="result-label">Nucléons \(A = Z+N\) :</span><span class="result-val" id="r0A">12</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Place Z = 8, N = 8. Quels sont les constituants du noyau ? Et du nuage électronique ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Pour Z = 11, N = 12 : compare le nombre de protons et d'électrons. Que remarques-tu ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Pour Z = 13, N = 14 : calcule le nombre de nucléons A. Vérifie avec l'affichage.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Pourquoi dit-on que l'atome est électriquement neutre ? Justifie à partir de l'animation.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom"><button class="btn-nav" onclick="showTab(1)">Situation suivante →</button></div>
+  </div>
+
+  <!-- ══ ONGLET 2 - NOTATION ══ -->
+  <div class="tab-content" id="tab-1">
+    <div class="situation-header"><div class="situation-num">2</div><div>
+      <h2>Notation symbolique \({}^{\textcolor{#1E6B2E}{A}}_{\textcolor{#C00000}{Z}}\text{X}\)</h2>
+      <p>Sélectionne un atome et apprends à lire la notation pour en déduire Z, A et N.</p>
+    </div></div>
+    <div class="canvas-zone">
+      <canvas id="c1" width="430" height="310"></canvas>
+      <!-- Cadre Lecture directement dans canvas-zone, à droite du canvas -->
+      <div class="result-box" id="res1" style="min-width:180px;align-self:flex-start;margin-top:0;">
+        <strong>📊 Lecture</strong>
+        <div class="result-row"><span class="result-label">Symbole :</span><span class="result-val" id="r1X">H</span></div>
+        <div class="result-row"><span class="result-label">Nombre de masse \(A\) :</span><span class="result-val" id="r1A">1</span></div>
+        <div class="result-row"><span class="result-label">Numéro atomique \(Z\) :</span><span class="result-val" id="r1Z">1</span></div>
+        <div class="result-row"><span class="result-label">\(N = A - Z\) :</span><span class="result-val" id="r1N">0</span></div>
+        <div class="result-row"><span class="result-label">Protons :</span><span class="result-val" id="r1p">1</span></div>
+        <div class="result-row"><span class="result-label">Électrons :</span><span class="result-val" id="r1e">1</span></div>
+      </div>
+      <div class="controls">
+        <div class="ctrl-section">Choisir un atome</div>
+        <div id="atom-btns" style="display:flex;flex-direction:column;gap:4px;">
+          <button class="toggle-btn t-electron active" onclick="selectAtom('H',this)">H - Hydrogène (Z=1, A=1)</button>
+          <button class="toggle-btn t-electron" onclick="selectAtom('C',this)">C - Carbone (Z=6, A=12)</button>
+          <button class="toggle-btn t-electron" onclick="selectAtom('O',this)">O - Oxygène (Z=8, A=16)</button>
+          <button class="toggle-btn t-electron" onclick="selectAtom('Na',this)">Na - Sodium (Z=11, A=23)</button>
+          <button class="toggle-btn t-electron" onclick="selectAtom('Al',this)">Al - Aluminium (Z=13, A=27)</button>
+          <button class="toggle-btn t-electron" onclick="selectAtom('Cl',this)">Cl - Chlore (Z=17, A=35)</button>
+        </div>
+        <div class="info-box" style="margin-top:8px"><strong>Méthode</strong>\(Z\) = nombre de protons = nombre d'électrons<br>\(N = A - Z\) = nombre de neutrons<br>\(A = Z + N\) = nombre de nucléons</div>
+      </div>
+    </div>
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Sélectionne le sodium \({}^{\textcolor{#1E6B2E}{23}}_{\textcolor{#C00000}{11}}\text{Na}\). Lis directement Z et A sur la notation. Que représente chacun ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Pour l'aluminium \({}^{\textcolor{#1E6B2E}{27}}_{\textcolor{#C00000}{13}}\text{Al}\) : calcule le nombre de neutrons N. Montre le calcul.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q3.</b> Un atome possède 26 protons et 30 neutrons. Écris sa notation \({}^{\textcolor{#1E6B2E}{A}}_{\textcolor{#C00000}{Z}}\text{X}\). (Symbole : Fe)</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Un atome a Z = 17 et N = 20. Quel est son symbole ? Écris sa notation et vérifie avec les boutons.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(0)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(2)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 3 - TAILLES ══ -->
+  <div class="tab-content" id="tab-2">
+    <div class="situation-header"><div class="situation-num">3</div><div>
+      <h2>Tailles de l'atome et du noyau</h2>
+      <p>Zoome progressivement vers le centre de l'atome. À quel moment le noyau apparaît-il ?</p>
+    </div></div>
+    <div class="canvas-zone">
+      <canvas id="c2" width="480" height="310"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Zoom</div>
+        <div class="slider-zone">
+          <label>Niveau de zoom</label>
+          <input type="range" id="sl2zoom" min="0" max="100" value="0" oninput="updateS2()">
+          <div class="slider-val" id="val2zoom">Zoom × 1</div>
+        </div>
+        <div class="data-box" style="margin-top:6px">
+          <strong>📊 Ordres de grandeur</strong>
+          Atome : \(\sim 10^{-10}\ \text{m}\)<br>
+          Noyau : \(\sim 10^{-15}\ \text{m}\)<br>
+          Rapport : \(\dfrac{r_\text{atome}}{r_\text{noyau}} \approx 10^{5}\)
+        </div>
+        <div class="piege-box"><strong>⚠️ Attention !</strong><br>L'atome est en grande partie du <b>vide</b>. Le noyau est minuscule.</div>
+        <div class="result-box" style="margin-top:6px">
+          <strong>🔍 Échelle actuelle</strong>
+          <div class="result-row"><span class="result-label">Grossissement :</span><span class="result-val" id="r2zoom">× 1</span></div>
+          <div class="result-row"><span class="result-label">Noyau visible :</span><span class="result-val" id="r2noyau" style="color:var(--rouge)">Non</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Donne l'ordre de grandeur de la taille d'un atome. Et de son noyau.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Calcule le rapport \(\dfrac{r_\text{atome}}{r_\text{noyau}}\). Que cela signifie-t-il ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> À quel niveau de zoom le noyau est-il apparu ? Qu'est-ce que cela révèle sur la structure de l'atome ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(1)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(3)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 4 - CHARGES ══ -->
+  <div class="tab-content" id="tab-3">
+    <div class="situation-header"><div class="situation-num">4</div><div>
+      <h2>Charges électriques de l'atome</h2>
+      <p>Calcule et vérifie les charges du noyau, du nuage et de l'atome entier.</p>
+    </div></div>
+    <div class="canvas-zone">
+      <canvas id="c3" width="480" height="360"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Choisir un atome</div>
+        <div style="display:flex;flex-direction:column;gap:4px;" id="charge-btns">
+          <button class="toggle-btn t-electron active" onclick="selectChargeAtom('H',this)">H - Hydrogène (Z=1)</button>
+          <button class="toggle-btn t-electron" onclick="selectChargeAtom('C',this)">C - Carbone (Z=6)</button>
+          <button class="toggle-btn t-electron" onclick="selectChargeAtom('O',this)">O - Oxygène (Z=8)</button>
+          <button class="toggle-btn t-electron" onclick="selectChargeAtom('Al',this)">Al - Aluminium (Z=13)</button>
+          <button class="toggle-btn t-electron" onclick="selectChargeAtom('Cl',this)">Cl - Chlore (Z=17)</button>
+        </div>
+        <div class="result-box" style="margin-top:8px">
+          <strong>📊 Bilan des charges</strong>
+          <div class="result-row"><span class="result-label">\(Q_\text{noyau}\) :</span><span class="result-val" id="r3qn">+1,6×10⁻¹⁹ C</span></div>
+          <div class="result-row"><span class="result-label">\(Q_\text{nuage}\) :</span><span class="result-val" id="r3qe">−1,6×10⁻¹⁹ C</span></div>
+          <div class="result-row"><span class="result-label">\(Q_\text{atome}\) :</span><span class="result-val" id="r3qt" style="color:var(--vert)">0 C ✓</span></div>
+        </div>
+        <div class="data-box">
+          <strong>📊 Données</strong>
+          \(e = 1{,}6 \times 10^{-19}\ \text{C}\)<br>
+          \(Q_\text{noyau} = Z \times (+e)\)<br>
+          \(Q_\text{nuage} = Z \times (-e)\)
+        </div>
+      </div>
+    </div>
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q1.</b> Pour l'aluminium (Z = 13) : calcule \(Q_\text{noyau} = Z \times (+e)\). Montre le calcul.</p>
+        <textarea placeholder="Calcul…" style="min-height:60px"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Calcule \(Q_\text{nuage}\) pour l'aluminium. Compare à \(Q_\text{noyau}\).</p>
+        <textarea placeholder="Calcul…" style="min-height:60px"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> Calcule \(Q_\text{atome} = Q_\text{noyau} + Q_\text{nuage}\). Que constates-tu ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Sélectionne le chlore (Z = 17). Vérifie que le bilan des charges donne \(Q_\text{atome} = 0\).</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(2)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(4)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 5 - MASSES ══ -->
+  <div class="tab-content" id="tab-4">
+    <div class="situation-header"><div class="situation-num">5</div><div>
+      <h2>Masses de l'atome</h2>
+      <p>Construis un atome avec les curseurs, puis calcule toi-même sa masse. Que se passe-t-il si on néglige les électrons ?</p>
+    </div></div>
+    <div class="canvas-zone">
+      <canvas id="c4" width="430" height="350"></canvas>
+      <div class="controls">
+        <div class="ctrl-section">Construire l'atome</div>
+        <div class="slider-zone">
+          <label>Nombre de protons \(Z\)</label>
+          <input type="range" id="sl4Z" min="1" max="18" value="13" oninput="updateS4()">
+          <div class="slider-val" id="val4Z">Z = 13</div>
+        </div>
+        <div class="slider-zone">
+          <label>Nombre de neutrons \(N\)</label>
+          <input type="range" id="sl4N" min="0" max="20" value="14" oninput="updateS4()">
+          <div class="slider-val" id="val4N">N = 14</div>
+        </div>
+        <div class="result-box" style="margin-top:4px">
+          <strong>📊 Atome construit</strong>
+          <div class="result-row"><span class="result-label">\(A = Z + N\) :</span><span class="result-val" id="r4A">27</span></div>
+          <div class="result-row"><span class="result-label">\(m_\text{noyau}\) attendue :</span><span class="result-val" id="r4mn_ref">-</span></div>
+          <div class="result-row"><span class="result-label">\(m_\text{nuage}\) attendue :</span><span class="result-val" id="r4me_ref">-</span></div>
+        </div>
+        <div class="data-box" style="margin-top:4px">
+          <strong>📊 Données</strong>
+          \(m_p = 1{,}673 \times 10^{-27}\ \text{kg}\)<br>
+          \(m_n = 1{,}675 \times 10^{-27}\ \text{kg}\)<br>
+          \(m_e = 9{,}109 \times 10^{-31}\ \text{kg}\)
+        </div>
+      </div>
+    </div>
+    <!-- Zone de calcul interactive -->
+    <div style="margin-top:12px;background:var(--gris);border-radius:8px;padding:14px;border:1px solid var(--gris2);">
+      <div class="ctrl-section" style="margin-bottom:8px">Tes calculs</div>
+      <div class="calc-row">
+        <span class="calc-label">\(m_\text{noyau} = Z \times m_p + N \times m_n =\)</span>
+        <input class="calc-input" type="text" id="inp4mn" placeholder="… × 10⁻²⁶ kg" oninput="checkMasse4()">
+        <span class="calc-unit">kg</span>
+        <span class="feedback" id="fb4mn"></span>
+      </div>
+      <div class="calc-row" style="margin-top:6px">
+        <span class="calc-label">\(m_\text{nuage} = Z \times m_e =\)</span>
+        <input class="calc-input" type="text" id="inp4me" placeholder="… × 10⁻²⁹ kg" oninput="checkMasse4()">
+        <span class="calc-unit">kg</span>
+        <span class="feedback" id="fb4me"></span>
+      </div>
+      <div class="calc-row" style="margin-top:6px">
+        <span class="calc-label">\(m_\text{atome} = m_\text{noyau} + m_\text{nuage} \approx\)</span>
+        <input class="calc-input" type="text" id="inp4mtot" placeholder="… × 10⁻²⁶ kg" oninput="checkMasse4()">
+        <span class="calc-unit">kg</span>
+        <span class="feedback" id="fb4mtot"></span>
+      </div>
+      <div id="masse-conclusion" style="margin-top:10px;font-size:12px;color:#555;min-height:20px;"></div>
+    </div>
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q1.</b> Place Z = 13, N = 14 (aluminium). Calcule \(m_\text{noyau}\) dans la zone ci-dessus. Montre le détail du calcul ici.</p>
+        <textarea placeholder="Calcul détaillé…" style="min-height:70px"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-rea">REA</span><b>Q2.</b> Calcule \(m_\text{nuage}\) pour l'aluminium. Montre le calcul.</p>
+        <textarea placeholder="Calcul…" style="min-height:60px"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> Compare \(m_\text{noyau}\) et \(m_\text{nuage}\). Que se passe-t-il sur la masse totale si on ne pèse pas les électrons ? Justifie.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Change Z et N pour construire le chlore (Z=17, N=18). Calcule sa masse totale. La masse est-elle surtout dans le noyau ou dans le nuage ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom">
+      <button class="btn-nav" onclick="showTab(3)">← Précédente</button>
+      <button class="btn-nav" onclick="showTab(5)">Situation suivante →</button>
+    </div>
+  </div>
+
+  <!-- ══ ONGLET 6 - ISOTOPES ══ -->
+  <div class="tab-content" id="tab-5">
+    <div class="situation-header"><div class="situation-num">6</div><div>
+      <h2>Les isotopes</h2>
+      <p>Construis deux atomes avec les curseurs. L'application te dira s'ils sont isotopes !</p>
+    </div></div>
+    <!-- Constructeurs côte à côte -->
+    <div class="iso-builder">
+      <div class="iso-panel">
+        <h4>⚛️ Atome 1</h4>
+        <div class="slider-zone">
+          <label>Nombre de protons \(Z_1\)</label>
+          <input type="range" id="sl6Z1" min="1" max="18" value="17" oninput="updateS5()">
+          <div class="slider-val" id="val6Z1">Z₁ = 17</div>
+        </div>
+        <div class="slider-zone">
+          <label>Nombre de neutrons \(N_1\)</label>
+          <input type="range" id="sl6N1" min="0" max="22" value="18" oninput="updateS5()">
+          <div class="slider-val" id="val6N1">N₁ = 18</div>
+        </div>
+        <div class="result-box" style="margin-top:6px">
+          <div class="result-row"><span class="result-label">\(A_1 = Z_1 + N_1\) :</span><span class="result-val" id="r6A1">35</span></div>
+          <div class="result-row"><span class="result-label">Élément :</span><span class="result-val" id="r6sym1">Cl</span></div>
+        </div>
+      </div>
+      <div class="iso-panel">
+        <h4>⚛️ Atome 2</h4>
+        <div class="slider-zone">
+          <label>Nombre de protons \(Z_2\)</label>
+          <input type="range" id="sl6Z2" min="1" max="18" value="17" oninput="updateS5()">
+          <div class="slider-val" id="val6Z2">Z₂ = 17</div>
+        </div>
+        <div class="slider-zone">
+          <label>Nombre de neutrons \(N_2\)</label>
+          <input type="range" id="sl6N2" min="0" max="22" value="20" oninput="updateS5()">
+          <div class="slider-val" id="val6N2">N₂ = 20</div>
+        </div>
+        <div class="result-box" style="margin-top:6px">
+          <div class="result-row"><span class="result-label">\(A_2 = Z_2 + N_2\) :</span><span class="result-val" id="r6A2">37</span></div>
+          <div class="result-row"><span class="result-label">Élément :</span><span class="result-val" id="r6sym2">Cl</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Canvas comparaison -->
+    <canvas id="c5" width="640" height="240" style="width:100%;max-width:640px;"></canvas>
+    <!-- Verdict -->
+    <div class="iso-verdict" id="iso-verdict">Construis deux atomes avec les curseurs…</div>
+
+    <div class="questions"><div class="q-title">📋 Questions</div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q1.</b> Construis les atomes 1 et 2 tels que Z₁ = Z₂ = 17, N₁ = 18 et N₂ = 20. Que représentent A₁ et A₂ ? Ces deux atomes sont-ils isotopes ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-app">APP</span><b>Q2.</b> Qu'ont en commun ces deux atomes ? Qu'est-ce qui les différencie ?</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q3.</b> Construis l'atome 1 tel que Z₁ = 6, N₁ = 6 et l'atome 2 tel que Z₂ = 7, N₂ = 7. Sont-ils isotopes ? Justifie.</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+      <div class="question">
+        <p><span class="code code-val">VAL</span><b>Q4.</b> Construis deux atomes isotopes du carbone (Z = 6) avec des nombres de neutrons N différents. Donne leur notation \({}^{\textcolor{#1E6B2E}{A}}_{\textcolor{#C00000}{Z}}\text{C}\).</p>
+        <textarea placeholder="Réponse…"></textarea>
+      </div>
+    </div>
+    <div class="nav-bottom"><button class="btn-nav" onclick="showTab(4)">← Précédente</button></div>
+  </div>
+</div>
+
+<script>
+// ══ DONNÉES ═══════════════════════════════════════
+const ELEMENT_SYM = ['','H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar'];
+const ATOMS_DATA = {
+  H:  {sym:'H', Z:1,  A:1,  name:'Hydrogène'},
+  C:  {sym:'C', Z:6,  A:12, name:'Carbone'},
+  O:  {sym:'O', Z:8,  A:16, name:'Oxygène'},
+  Na: {sym:'Na',Z:11, A:23, name:'Sodium'},
+  Al: {sym:'Al',Z:13, A:27, name:'Aluminium'},
+  Cl: {sym:'Cl',Z:17, A:35, name:'Chlore'},
+};
+const mp=1.673e-27, mn=1.675e-27, me=9.109e-31, eC=1.6e-19;
+
+// ── seed aléatoire reproductible ──
+function seededRand(seed){
+  let s=seed;
+  return function(){ s=(s*16807+0)%2147483647; return (s-1)/2147483646; };
+}
+
+function fmtSci(v){
+  if(v===0) return '0';
+  const exp=Math.floor(Math.log10(Math.abs(v)));
+  const m=(v/Math.pow(10,exp)).toFixed(2);
+  return m+'×10'+supStr(exp);
+}
+function supStr(n){
+  const map={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  return String(n).split('').map(c=>map[c]||c).join('');
+}
+
+// ══ UTILITAIRES CANVAS ════════════════════════════
+function clearC(id,w,h,bg){
+  const cv=document.getElementById(id);
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle=bg||'#F8FBFF';
+  ctx.fillRect(0,0,w,h);
+  return ctx;
+}
+
+// Dessine un noyau mélangé protons+neutrons
+function drawNucleusM(ctx,cx,cy,Z,N,showP,showN,seedVal){
+  const total=Z+N;
+  const r=Math.min(Math.max(12+total*1.4,16),58);
+  // Halo
+  const gl=ctx.createRadialGradient(cx,cy,r*0.3,cx,cy,r*1.6);
+  gl.addColorStop(0,'rgba(160,60,60,0.15)'); gl.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(cx,cy,r*1.6,0,2*Math.PI); ctx.fillStyle=gl; ctx.fill();
+  // Corps noyau
+  const gn=ctx.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.1,cx,cy,r);
+  gn.addColorStop(0,'#4A2020'); gn.addColorStop(1,'#1A0808');
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.fillStyle=gn; ctx.fill();
+  ctx.strokeStyle='#6A3030'; ctx.lineWidth=1.2; ctx.stroke();
+  // Particules mélangées
+  const rnd=seededRand(seedVal||42);
+  // Construire liste mélangée
+  const list=[];
+  for(let i=0;i<Z;i++) list.push('p');
+  for(let i=0;i<N;i++) list.push('n');
+  // Fisher-Yates shuffle with seeded rand
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(rnd()*(i+1));
+    [list[i],list[j]]=[list[j],list[i]];
+  }
+  const pSz=Math.max(3,Math.min(7,r/4.5));
+  list.forEach((type,i)=>{
+    const show=(type==='p'&&showP)||(type==='n'&&showN);
+    if(!show) return;
+    const angle=(i/total)*2*Math.PI+rnd()*0.4;
+    const dist=(r-pSz-1)*(0.15+0.8*rnd());
+    const px=cx+Math.cos(angle)*dist, py=cy+Math.sin(angle)*dist;
+    ctx.beginPath(); ctx.arc(px,py,pSz,0,2*Math.PI);
+    ctx.fillStyle=type==='p'?'#E74C3C':'#AAAAAA';
+    ctx.fill();
+    ctx.strokeStyle=type==='p'?'#900':'#666'; ctx.lineWidth=0.6; ctx.stroke();
+  });
+  return r;
+}
+
+// Dessine le nuage électronique
+function drawCloud(ctx,cx,cy,Z,rNoyau,showE){
+  const orbits=Z<=2?1:Z<=10?2:3;
+  const rBase=Math.max(rNoyau+28,55);
+  for(let o=0;o<orbits;o++){
+    const rOrb=rBase+o*28;
+    ctx.beginPath(); ctx.arc(cx,cy,rOrb,0,2*Math.PI);
+    ctx.strokeStyle='rgba(46,117,182,0.22)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([4,5]); ctx.stroke(); ctx.setLineDash([]);
+    if(!showE) continue;
+    const eIn=o===0?Math.min(Z,2):o===1?Math.min(Z-2,8):Z-10;
+    if(eIn<=0) continue;
+    for(let i=0;i<eIn;i++){
+      const angle=(i/eIn)*2*Math.PI+o*1.1;
+      const ex=cx+Math.cos(angle)*rOrb, ey=cy+Math.sin(angle)*rOrb;
+      const ge=ctx.createRadialGradient(ex-1,ey-1,1,ex,ey,5);
+      ge.addColorStop(0,'#A8D4F5'); ge.addColorStop(1,'#2E75B6');
+      ctx.beginPath(); ctx.arc(ex,ey,5,0,2*Math.PI);
+      ctx.fillStyle=ge; ctx.fill();
+      ctx.strokeStyle='#1F4E79'; ctx.lineWidth=0.8; ctx.stroke();
+    }
+  }
+  return rBase+(orbits-1)*38;
+}
+
+// ══ ONGLET 1 - STRUCTURE ════════════════════════
+const PART=[{proton:true,neutron:true,electron:true}];
+function togglePart(i,part,btn){
+  PART[i][part]=!PART[i][part];
+  btn.classList.toggle('active',PART[i][part]);
+  drawS0();
+}
+function updateS0(){
+  const Z=+document.getElementById('sl0Z').value;
+  const N=+document.getElementById('sl0N').value;
+  document.getElementById('val0Z').textContent='Z = '+Z;
+  document.getElementById('val0N').textContent='N = '+N;
+  document.getElementById('r0p').textContent=Z;
+  document.getElementById('r0n').textContent=N;
+  document.getElementById('r0e').textContent=Z;
+  document.getElementById('r0A').textContent=Z+N;
+  drawS0();
+}
+function drawS0(){
+  const Z=+document.getElementById('sl0Z').value;
+  const N=+document.getElementById('sl0N').value;
+  const ctx=clearC('c0',430,340,'#F0F4FF');
+  const cx=200,cy=170;
+  const rN=drawNucleusM(ctx,cx,cy,Z,N,PART[0].proton,PART[0].neutron,Z*100+N);
+  drawCloud(ctx,cx,cy,Z,rN,PART[0].electron);
+  // Label noyau
+  ctx.fillStyle='#1A1A1A'; ctx.font='bold 11px Segoe UI'; ctx.textAlign='center';
+  ctx.fillText('Noyau',cx,cy+rN+15);
+  // Légende
+  const lx=345,ly=18;
+  ctx.fillStyle='#E74C3C'; ctx.fillRect(lx,ly,12,12);
+  ctx.fillStyle='#333'; ctx.font='11px Segoe UI'; ctx.textAlign='left';
+  ctx.fillText('Proton (+)',lx+15,ly+10);
+  ctx.fillStyle='#AAA'; ctx.fillRect(lx,ly+18,12,12);
+  ctx.fillStyle='#333'; ctx.fillText('Neutron (0)',lx+15,ly+28);
+  ctx.fillStyle='#2E75B6'; ctx.fillRect(lx,ly+36,12,12);
+  ctx.fillStyle='#333'; ctx.fillText('Électron (−)',lx+15,ly+46);
+}
+
+// ══ ONGLET 2 - NOTATION ═════════════════════════
+let curAtomKey='H';
+function selectAtom(key,btn){
+  curAtomKey=key;
+  document.querySelectorAll('#atom-btns .toggle-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else{ const btns=document.querySelectorAll('#atom-btns .toggle-btn');
+    btns.forEach(b=>{ if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+key+"'")) b.classList.add('active'); }); }
+  const at=ATOMS_DATA[key];
+  const N=at.A-at.Z;
+  document.getElementById('r1X').textContent=at.sym;
+  document.getElementById('r1A').textContent=at.A;
+  document.getElementById('r1Z').textContent=at.Z;
+  document.getElementById('r1N').textContent=N;
+  document.getElementById('r1p').textContent=at.Z;
+  document.getElementById('r1e').textContent=at.Z;
+  drawS1(at);
+}
+function drawS1(at){
+  const ctx=clearC('c1',430,310,'#F8FBFF');
+  const cy=155, cx=215;
+  ctx.font='bold 100px Times New Roman';
+  const symW=ctx.measureText(at.sym).width;
+  const symX=cx - symW/2 + 22;
+  const indX=symX - 54;
+  // A en haut à gauche (vert)
+  ctx.fillStyle='#1E6B2E'; ctx.font='bold 44px Times New Roman'; ctx.textAlign='left';
+  ctx.fillText(String(at.A), indX, cy-10);
+  // Z en bas à gauche (rouge)
+  ctx.fillStyle='#C00000'; ctx.font='bold 40px Times New Roman';
+  ctx.fillText(String(at.Z), indX, cy+46);
+  // Symbole
+  ctx.fillStyle='#1F4E79'; ctx.font='bold 100px Times New Roman';
+  ctx.fillText(at.sym, symX, cy+30);
+  // Flèches - partent du bord gauche des chiffres, bien dégagées
+  ctx.lineWidth=1.5; ctx.font='12px Segoe UI';
+  // Flèche A - pointe vers le haut-gauche depuis le bord gauche du chiffre A
+  const aAnchX=indX-6, aAnchY=cy-28;
+  const aTipX=10, aTipY=30;
+  ctx.strokeStyle='#1E6B2E'; ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.moveTo(aAnchX,aAnchY); ctx.lineTo(aTipX+10,aTipY); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle='#1E6B2E'; ctx.textAlign='left';
+  ctx.fillText('A = '+at.A+' → nombre de masse (nombre de nucléons)', aTipX, 12);
+  // Flèche Z - pointe vers le bas-gauche depuis le bord gauche du chiffre Z
+  const zAnchX=indX-6, zAnchY=cy+28;
+  const zTipX=10, zTipY=cy+75;
+  ctx.strokeStyle='#C00000'; ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.moveTo(zAnchX,zAnchY); ctx.lineTo(zTipX+10,zTipY); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle='#C00000'; ctx.textAlign='left';
+  ctx.fillText('Z = '+at.Z+' → numéro atomique (nombre de protons = nombre d\'e⁻)', zTipX, zTipY+16);
+  // Flèche symbole → droite
+  const sAnchX=symX+symW+4, sAnchY=cy+10;
+  ctx.strokeStyle='#1F4E79'; ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.moveTo(sAnchX,sAnchY); ctx.lineTo(sAnchX+28,sAnchY); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle='#1F4E79'; ctx.textAlign='left';
+  ctx.fillText(at.name, sAnchX+32, sAnchY+4);
+  // N en bas
+  ctx.textAlign='center'; ctx.fillStyle='#555'; ctx.font='13px Segoe UI';
+  ctx.fillText('N = A − Z = '+(at.A-at.Z)+' neutrons', cx, cy+115);
+}
+
+// ══ ONGLET 3 - TAILLES ══════════════════════════
+function updateS2(){
+  const zoom=+document.getElementById('sl2zoom').value;
+  const factor=Math.pow(100000,zoom/100);
+  const labels=['×1','×10','×100','×1 000','×10 000','×100 000'];
+  const li=Math.min(Math.floor(zoom/20),5);
+  document.getElementById('val2zoom').textContent='Zoom '+labels[li];
+  document.getElementById('r2zoom').textContent=labels[li];
+  // Noyau visible seulement à partir de zoom > 65%
+  const noyauVisible=zoom>=65;
+  document.getElementById('r2noyau').textContent=noyauVisible?'Oui ✓':'Non';
+  document.getElementById('r2noyau').style.color=noyauVisible?'var(--vert)':'var(--rouge)';
+  drawS2(zoom/100);
+}
+
+function drawS2(t){
+  // t = 0..1
+  const ctx=clearC('c2',480,310,'#0D1B2A');
+  const cx=240,cy=155;
+  const rAtome=105;
+  // ── Effet de zoom réel ──
+  // On interpole la position centrale + on grossit le noyau
+  // Phase 0→0.5 : l'atome est centré, le nuage électronique commence à sortir du cadre
+  // Phase 0.5→1 : on est "dans" le noyau, tout fond = noyau, noyau occupe tout
+  const phase1=Math.min(t/0.6,1);    // nuage disparaît
+  const phase2=Math.max((t-0.6)/0.4,0); // noyau grossit
+
+  // Fond étoilé
+  const rnd2=seededRand(7);
+  for(let i=0;i<60;i++){
+    const sx=rnd2()*480,sy=rnd2()*310,sr=rnd2()*1.2+0.3;
+    const alpha=Math.max(0,1-phase2*2)*0.8;
+    ctx.beginPath(); ctx.arc(sx,sy,sr,0,2*Math.PI);
+    ctx.fillStyle=`rgba(255,255,255,${alpha})`; ctx.fill();
+  }
+
+  // Nuage électronique (s'estompe et grossit hors cadre)
+  const alphaCloud=Math.max(0,1-phase1*2);
+  if(alphaCloud>0.02){
+    ctx.save(); ctx.globalAlpha=alphaCloud;
+    const rC=rAtome*(1+phase1*2.5);
+    const gc=ctx.createRadialGradient(cx,cy,rC*0.2,cx,cy,rC);
+    gc.addColorStop(0,'rgba(80,130,220,0.4)');
+    gc.addColorStop(1,'rgba(20,60,160,0.03)');
+    ctx.beginPath(); ctx.arc(cx,cy,rC,0,2*Math.PI); ctx.fillStyle=gc; ctx.fill();
+    // Orbites
+    [0.45,0.72,0.93].forEach(f=>{
+      ctx.strokeStyle='rgba(100,160,255,0.25)'; ctx.lineWidth=1.5; ctx.setLineDash([4,6]);
+      ctx.beginPath(); ctx.arc(cx,cy,rC*f,0,2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
+    });
+    ctx.restore();
+  }
+
+  // Noyau - apparaît à t >= 0.65, grossit ensuite
+  if(t>=0.62){
+    const rNoyau=Math.max(2,phase2*55); // max ~55px, pas cx entier
+    const gNoy=ctx.createRadialGradient(cx,cy,rNoyau*0.1,cx,cy,rNoyau);
+    gNoy.addColorStop(0,'#C04040'); gNoy.addColorStop(0.5,'#802020'); gNoy.addColorStop(1,'#300808');
+    ctx.beginPath(); ctx.arc(cx,cy,rNoyau,0,2*Math.PI); ctx.fillStyle=gNoy; ctx.fill();
+    if(rNoyau>20){
+      // Quelques nucléons visibles
+      const rnd3=seededRand(99);
+      for(let i=0;i<Math.min(20,Math.floor(rNoyau/5));i++){
+        const a=rnd3()*2*Math.PI, d=rnd3()*(rNoyau-6);
+        const px=cx+Math.cos(a)*d, py=cy+Math.sin(a)*d;
+        ctx.beginPath(); ctx.arc(px,py,Math.min(5,rNoyau/10),0,2*Math.PI);
+        ctx.fillStyle=rnd3()>0.45?'#E74C3C':'#999'; ctx.fill();
+      }
+    }
+    if(phase2<0.8){
+      ctx.fillStyle='rgba(255,200,200,0.9)'; ctx.font='bold 13px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText('Noyau : ~10⁻¹⁵ m', cx, cy+rNoyau+18);
+    }
+  }
+
+  // Label atome (disparaît avec le nuage)
+  if(alphaCloud>0.1){
+    ctx.save(); ctx.globalAlpha=alphaCloud;
+    ctx.fillStyle='rgba(180,220,255,0.9)'; ctx.font='bold 13px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('Atome : ~10⁻¹⁰ m',cx,26); ctx.restore();
+  }
+
+  // Indication départ
+  if(t<0.05){
+    ctx.fillStyle='rgba(150,190,255,0.7)'; ctx.font='12px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText('← Glisse le curseur pour zoomer vers le noyau →',cx,295);
+  }
+}
+
+// ══ ONGLET 4 - CHARGES ══════════════════════════
+let curChargeKey='H';
+function selectChargeAtom(key,btn){
+  curChargeKey=key;
+  document.querySelectorAll('#charge-btns .toggle-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else{ document.querySelectorAll('#charge-btns .toggle-btn').forEach(b=>{ if(b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+key+"'")) b.classList.add('active'); }); }
+  const at=ATOMS_DATA[key]||{Z:1,A:1,sym:'H'};
+  const Qn=at.Z*eC;
+  document.getElementById('r3qn').textContent='+'+fmtSci(Qn)+' C';
+  document.getElementById('r3qe').textContent='−'+fmtSci(Qn)+' C';
+  document.getElementById('r3qt').textContent='0 C ✓';
+  drawS3(at);
+}
+function drawS3(at){
+  const ctx=clearC('c3',480,360,'#F8FFF8');
+  const cx=240,cy=180;
+  const rN=drawNucleusM(ctx,cx,cy,at.Z,at.A-at.Z,true,true,at.Z*17);
+  drawCloud(ctx,cx,cy,at.Z,rN,true);
+  const Qn=at.Z*eC;
+  // Annotations
+  ctx.font='12px Segoe UI'; ctx.textAlign='left';
+  ctx.fillStyle='#C00000';
+  ctx.fillText('Q_noyau = '+at.Z+' × (+e)',10,14);
+  ctx.fillText('= +'+fmtSci(Qn)+' C',10,29);
+  ctx.fillStyle='#2E75B6'; ctx.textAlign='right';
+  ctx.fillText('Q_nuage = '+at.Z+' × (−e)',470,14);
+  ctx.fillText('= −'+fmtSci(Qn)+' C',470,29);
+  ctx.fillStyle='#1E6B2E'; ctx.textAlign='center'; ctx.font='bold 12px Segoe UI';
+  ctx.fillText('Q_atome = Q_noyau + Q_nuage = 0 C  →  Atome neutre ✓',cx,350);
+}
+
+// ══ ONGLET 5 - MASSES ═══════════════════════════
+function updateS4(){
+  const Z=+document.getElementById('sl4Z').value;
+  const N=+document.getElementById('sl4N').value;
+  document.getElementById('val4Z').textContent='Z = '+Z;
+  document.getElementById('val4N').textContent='N = '+N;
+  document.getElementById('r4A').textContent=Z+N;
+  const mNoy=Z*mp+N*mn;
+  const mNua=Z*me;
+  document.getElementById('r4mn_ref').textContent=fmtSci(mNoy)+' kg';
+  document.getElementById('r4me_ref').textContent=fmtSci(mNua)+' kg';
+  document.getElementById('masse-conclusion').textContent='';
+  ['inp4mn','inp4me','inp4mtot'].forEach(id=>document.getElementById(id).value='');
+  ['fb4mn','fb4me','fb4mtot'].forEach(id=>document.getElementById(id).textContent='');
+  drawS4(Z,N);
+}
+function checkMasse4(){
+  const Z=+document.getElementById('sl4Z').value;
+  const N=+document.getElementById('sl4N').value;
+  const mNoy=Z*mp+N*mn, mNua=Z*me, mTot=mNoy+mNua;
+  // On accepte une tolérance de 5%
+  function checkVal(inputId, fbId, ref){
+    const raw=document.getElementById(inputId).value.trim().replace(',','.');
+    const v=parseFloat(raw);
+    if(isNaN(v)||raw===''){document.getElementById(fbId).textContent='';return;}
+    const ok=Math.abs((v-ref)/ref)<0.05;
+    document.getElementById(fbId).textContent=ok?'✓':'✗';
+    document.getElementById(fbId).className='feedback '+(ok?'ok':'ko');
+  }
+  checkVal('inp4mn','fb4mn',mNoy);
+  checkVal('inp4me','fb4me',mNua);
+  checkVal('inp4mtot','fb4mtot',mTot);
+  // Conclusion
+  const ratio=Math.round(mNoy/mNua);
+  const concl=document.getElementById('masse-conclusion');
+  if(document.getElementById('inp4mtot').value){
+    concl.textContent='Le noyau est '+ratio.toLocaleString('fr-FR')+'× plus massif que le nuage. Sans les électrons, la masse change de moins de 0,1% → négligeable !';
+    concl.style.color='#1E6B2E';
+  }
+}
+function drawS4(Z,N){
+  const ctx=clearC('c4',430,350,'#FFFFF8');
+  const cx=200, cy=175;
+  const rN=drawNucleusM(ctx,cx,cy,Z,N,true,true,Z*13+N);
+  drawCloud(ctx,cx,cy,Z,rN,true);
+  // Titre
+  const sym=ELEMENT_SYM[Z]||'?';
+  // Titre coloré en haut (A vert, Z rouge)
+  ctx.font='bold 13px Segoe UI';
+  const tParts=[
+    {t:sym+' — ',c:'#1F4E79'},
+    {t:'Z = '+Z,c:'#C00000'},
+    {t:',  N = '+N+',  ',c:'#555'},
+    {t:'A = '+(Z+N),c:'#1E6B2E'}
+  ];
+  const tW=tParts.reduce((s,p)=>{ctx.font='bold 13px Segoe UI';return s+ctx.measureText(p.t).width;},0);
+  let tX=(430-tW)/2;
+  tParts.forEach(p=>{ctx.fillStyle=p.c;ctx.font='bold 13px Segoe UI';ctx.textAlign='left';ctx.fillText(p.t,tX,16);tX+=ctx.measureText(p.t).width;});
+}
+
+// ══ ONGLET 6 - ISOTOPES ═════════════════════════
+function updateS5(){
+  const Z1=+document.getElementById('sl6Z1').value;
+  const N1=+document.getElementById('sl6N1').value;
+  const Z2=+document.getElementById('sl6Z2').value;
+  const N2=+document.getElementById('sl6N2').value;
+  document.getElementById('val6Z1').textContent='Z₁ = '+Z1;
+  document.getElementById('val6N1').textContent='N₁ = '+N1;
+  document.getElementById('val6Z2').textContent='Z₂ = '+Z2;
+  document.getElementById('val6N2').textContent='N₂ = '+N2;
+  document.getElementById('r6A1').textContent=Z1+N1;
+  document.getElementById('r6A2').textContent=Z2+N2;
+  document.getElementById('r6sym1').textContent=ELEMENT_SYM[Z1]||'?';
+  document.getElementById('r6sym2').textContent=ELEMENT_SYM[Z2]||'?';
+  // Verdict
+  const verdict=document.getElementById('iso-verdict');
+  const memeZ=Z1===Z2, memeA=(Z1+N1)===(Z2+N2), memeN=N1===N2;
+  const sym1=ELEMENT_SYM[Z1]||'?', sym2=ELEMENT_SYM[Z2]||'?';
+  if(memeZ&&memeA&&memeN){
+    verdict.innerHTML='<span style="color:#E67E22">⚠️ Les deux atomes sont <b>identiques</b> (même numéro atomique Z, même nombre de masses A, même nombre de neutrons N). Modifie N pour créer deux atomes différents.</span>';
+  } else if(memeZ&&!memeA){
+    verdict.innerHTML='<span style="color:var(--vert)">✅ <b>Ce sont des isotopes !</b> Même numéro atomique Z = '+Z1+' (même élément : '+sym1+'), mais nombres de masses A différents ('+(Z1+N1)+' et '+(Z2+N2)+'). Le nombre de neutrons diffère : N₁='+N1+', N₂='+N2+'.</span>';
+  } else if(!memeZ){
+    verdict.innerHTML='<span style="color:var(--rouge)">❌ <b>Ce ne sont PAS des isotopes.</b> Z₁ = '+Z1+' ('+sym1+') ≠ Z₂ = '+Z2+' ('+sym2+'). Des isotopes doivent avoir le même numéro atomique Z (même élément chimique).</span>';
+  }
+  drawS5(Z1,N1,Z2,N2);
+}
+function drawS5(Z1,N1,Z2,N2){
+  const cv=document.getElementById('c5');
+  const W=cv.width, H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#F8FBFF'; ctx.fillRect(0,0,W,H);
+  const cx1=W*0.27, cx2=W*0.73, cy=H/2;
+  // Noyaux
+  drawNoyauIsoLabel(ctx,cx1,cy,Z1,N1,ELEMENT_SYM[Z1]||'?',Z1+N1,'Atome 1');
+  drawNoyauIsoLabel(ctx,cx2,cy,Z2,N2,ELEMENT_SYM[Z2]||'?',Z2+N2,'Atome 2');
+  // Séparateur
+  ctx.strokeStyle='#CCC'; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.moveTo(W/2,10); ctx.lineTo(W/2,H-10); ctx.stroke();
+  ctx.setLineDash([]);
+  // Flèche "même Z ?" ou "Z différents ?"
+  const memeZ=Z1===Z2;
+  ctx.font='bold 12px Segoe UI'; ctx.textAlign='center';
+  ctx.fillStyle=memeZ?'#1E6B2E':'#C00000';
+  ctx.fillText(memeZ?'↔ Même Z = '+Z1+' ↔':'✗ Z différents : '+Z1+' ≠ '+Z2, W/2, H-10);
+}
+function drawNoyauIsoLabel(ctx,cx,cy,Z,N,sym,A,label){
+  const total=Z+N;
+  const r=Math.min(16+total*1.6,62);
+  drawNucleusM(ctx,cx,cy,Z,N,true,true,Z*31+N*7);
+  // Notation symbolique centrée AU-DESSUS du noyau
+  ctx.font='bold 22px Times New Roman';
+  const sw=ctx.measureText(sym).width;
+  ctx.font='bold 13px Times New Roman';
+  const nw=Math.max(ctx.measureText(String(A)).width,ctx.measureText(String(Z)).width);
+  const notY=cy-r-14; // ligne de base du symbole, bien au-dessus du noyau
+  const symCX=cx+(nw/2)+2;
+  const numRX=cx-(sw/2)-2;
+  ctx.textAlign='right';
+  ctx.fillStyle='#1E6B2E'; ctx.font='bold 13px Times New Roman';
+  ctx.fillText(A, numRX, notY-7);
+  ctx.fillStyle='#C00000';
+  ctx.fillText(Z, numRX, notY+7);
+  ctx.fillStyle='#1F4E79'; ctx.font='bold 22px Times New Roman'; ctx.textAlign='center';
+  ctx.fillText(sym, symCX, notY);
+  ctx.fillStyle='#555'; ctx.font='11px Segoe UI';
+  ctx.fillText(label, cx, cy+r+18);
+  ctx.fillText('Z='+Z+', N='+N, cx, cy+r+31);
+}
+
+// ══ CONTRÔLES GÉNÉRAUX ════════════════════════════
+function showTab(idx){
+  document.querySelectorAll('.tab-content').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  [drawS0,()=>drawS1(ATOMS_DATA[curAtomKey]),()=>updateS2(),()=>selectChargeAtom(curChargeKey),updateS4,updateS5][idx]();
+}
+let toolboxOpen=true;
+function toggleToolbox(){
+  toolboxOpen=!toolboxOpen;
+  document.getElementById('toolbox-body').classList.toggle('collapsed',!toolboxOpen);
+  document.getElementById('toolbox-arrow').textContent=toolboxOpen?'▼':'▶';
+}
+
+// ══ SAUVEGARDE ════════════════════════════════════
+const SAVE_KEY='tp_CH3_atome_v2';
+function sauvegarder(){
+  const data={};
+  document.querySelectorAll('textarea').forEach((el,i)=>data['ta_'+i]=el.value);
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>data['ev_'+i]=el.value);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  const s=document.getElementById('save-status');
+  s.textContent='✅ Sauvegardé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  setTimeout(()=>s.textContent='',4000);
+}
+function charger(){
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){alert('Aucune sauvegarde trouvée.');return;}
+  const data=JSON.parse(raw);
+  document.querySelectorAll('textarea').forEach((el,i)=>{if(data['ta_'+i]!==undefined)el.value=data['ta_'+i];});
+  document.querySelectorAll('.eleve-header input').forEach((el,i)=>{if(data['ev_'+i]!==undefined)el.value=data['ev_'+i];});
+  const s=document.getElementById('save-status');
+  s.textContent='📂 Réponses chargées.';
+  setTimeout(()=>s.textContent='',4000);
+}
+
+// ══ INIT ══════════════════════════════════════════
+window.onload=()=>{
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{
+      delimiters:[
+        {left:'\\(',right:'\\)',display:false},
+        {left:'\\[',right:'\\]',display:true}
+      ],
+      throwOnError:false
+    });
+  }
+  updateS0();
+  selectAtom('H');
+  updateS2();
+  selectChargeAtom('H');
+  updateS4();
+  updateS5();
+};
+</script>
+</body>
+</html>
